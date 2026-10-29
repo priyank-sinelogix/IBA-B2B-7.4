@@ -62,7 +62,7 @@ class SampleRequestController extends Controller
             'fabric' => 'nullable|string|max:255',
             'color' => 'nullable|string|max:100',
             'images' => 'nullable|array',
-            'images.*' => 'image|max:5120',
+            'images.*' => 'image|max:40960',
         ]);
 
         $sample = Sample::create([

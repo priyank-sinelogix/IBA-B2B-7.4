@@ -60,7 +60,7 @@ class BrandingAssetController extends Controller
             'name' => 'required|string|max:255',
             'applicable_to' => 'nullable|string|max:255',
             'images' => 'required|array|min:1',
-            'images.*' => 'image|max:5120',
+            'images.*' => 'image|max:40960',
             'notes' => 'nullable|string|max:1000',
         ]);
 
@@ -96,7 +96,7 @@ class BrandingAssetController extends Controller
             'name' => 'required|string|max:255',
             'applicable_to' => 'nullable|string|max:255',
             'images' => 'nullable|array',
-            'images.*' => 'image|max:5120',
+            'images.*' => 'image|max:40960',
             'notes' => 'nullable|string|max:1000',
         ]);
 

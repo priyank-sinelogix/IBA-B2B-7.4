@@ -59,7 +59,7 @@ class SampleRequestWebController extends Controller
             'print_preference' => 'nullable|string|max:255',
             'description' => 'nullable|string|max:2000',
             'reference_images' => 'nullable|array',
-            'reference_images.*' => 'image|max:5120',
+            'reference_images.*' => 'image|max:40960',
             'delete_images' => 'nullable|array',
             'delete_images.*' => 'exists:sample_request_images,id',
         ]);
@@ -137,7 +137,7 @@ class SampleRequestWebController extends Controller
             'print_preference' => 'nullable|string|max:255',
             'description' => 'nullable|string|max:2000',
             'reference_images' => 'nullable|array',
-            'reference_images.*' => 'image|max:5120',
+            'reference_images.*' => 'image|max:40960',
         ]);
 
         $sampleRequest = SampleRequest::create([

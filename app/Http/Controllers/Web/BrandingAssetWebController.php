@@ -127,7 +127,7 @@ class BrandingAssetWebController extends Controller
             'applicable_to' => 'nullable|string|max:255',
             'description' => 'nullable|string|max:2000',
             'reference_images' => 'nullable|array',
-            'reference_images.*' => 'image|max:5120',
+            'reference_images.*' => 'image|max:40960',
         ]);
 
         $brandingAssetRequest = BrandingAssetRequest::create([

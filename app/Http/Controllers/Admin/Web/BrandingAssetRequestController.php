@@ -60,7 +60,7 @@ class BrandingAssetRequestController extends Controller
     {
         $data = $request->validate([
             'images' => 'nullable|array',
-            'images.*' => 'image|max:5120',
+            'images.*' => 'image|max:40960',
         ]);
 
         $asset = BrandingAsset::create([

@@ -198,7 +198,7 @@ class SampleController extends Controller
             'fabric' => 'nullable|string|max:255',
             'color' => 'nullable|string|max:100',
             'images' => 'required|array|min:1',
-            'images.*' => 'image|max:5120',
+            'images.*' => 'image|max:40960',
             'notes' => 'nullable|string|max:1000',
         ]);
 
@@ -234,7 +234,7 @@ class SampleController extends Controller
             'fabric' => 'nullable|string|max:255',
             'color' => 'nullable|string|max:100',
             'images' => 'nullable|array',
-            'images.*' => 'image|max:5120',
+            'images.*' => 'image|max:40960',
             'notes' => 'nullable|string|max:1000',
         ]);
 
