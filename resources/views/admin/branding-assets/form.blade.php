@@ -22,11 +22,15 @@
                 <img src="{{ $brandingAsset->latestVersion->coverUrl() }}" class="img-fluid rounded" style="max-height:220px;object-fit:cover;">
                 <div class="text-muted small mt-1">Cover image (version {{ $brandingAsset->latestVersion->version_no }})</div>
                 @if($brandingAsset->latestVersion->images->count() > 1)
-                <div class="mt-2">
+                <div class="mip-grid justify-content-center mt-2">
                     @foreach($brandingAsset->latestVersion->images as $img)
-                        <img src="{{ $img->url() }}" style="width:50px;height:50px;object-fit:cover;border-radius:6px;" class="mr-1 border">
+                        <div class="mip-thumb">
+                            <img src="{{ $img->url() }}">
+                            <button type="button" class="mip-remove" title="Remove" onclick="deleteVersionImage(this, '{{ url('/admin/branding-assets/'.$brandingAsset->id.'/versions/'.$brandingAsset->latestVersion->id.'/images/'.$img->id) }}')">&times;</button>
+                        </div>
                     @endforeach
                 </div>
+                <small class="text-muted d-block mt-1">You must keep at least one image per version.</small>
                 @endif
             </div>
             @endif
@@ -63,9 +67,13 @@
 
             <div class="form-group">
                 <label>{{ $brandingAsset->exists ? 'Upload New Version — Multiple Images (optional — resets to Pending)' : 'Asset Images (multiple allowed)' }}</label>
-                <input type="file" name="images[]" id="assetImagesInput" class="form-control-file" accept="image/*" multiple {{ $brandingAsset->exists ? '' : 'required' }}>
-                <small class="text-muted">First image becomes the cover thumbnail.</small>
-                <div id="assetImagePreview" class="d-flex flex-wrap mt-2"></div>
+                <div>
+                    <button type="button" id="assetImagesAddBtn" class="btn btn-sm btn-outline-primary mb-2"><i class="fas fa-plus mr-1"></i> Add Images</button>
+                    <input type="file" name="images[]" id="assetImagesInput" class="d-none" accept="image/*" multiple>
+                </div>
+                <small class="text-muted d-block mb-1">Add images one at a time or several at once — click the star on any thumbnail to set it as the main/cover image.</small>
+                <div id="assetImagePreview" class="mip-grid"></div>
+                <div id="assetImagesError" class="mip-error"></div>
             </div>
 
             <div class="form-group">
@@ -117,26 +125,13 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         ibaAjaxSelect2('#companySelect', 'companies', { placeholder: 'Search client company...' });
-    });
-    var assetImagesInput = document.getElementById('assetImagesInput');
-    if (assetImagesInput) {
-        assetImagesInput.addEventListener('change', function (e) {
-            var preview = document.getElementById('assetImagePreview');
-            preview.innerHTML = '';
-            Array.from(e.target.files).forEach(function (file) {
-                var reader = new FileReader();
-                reader.onload = function (ev) {
-                    var img = document.createElement('img');
-                    img.src = ev.target.result;
-                    img.width = 64; img.height = 64;
-                    img.style.objectFit = 'cover';
-                    img.style.borderRadius = '6px';
-                    img.className = 'mr-2 mb-2 border';
-                    preview.appendChild(img);
-                };
-                reader.readAsDataURL(file);
-            });
+        initMultiImagePicker({
+            inputId: 'assetImagesInput',
+            addBtnId: 'assetImagesAddBtn',
+            previewId: 'assetImagePreview',
+            errorId: 'assetImagesError',
+            required: {{ $brandingAsset->exists ? 'false' : 'true' }}
         });
-    }
+    });
 </script>
 @endsection

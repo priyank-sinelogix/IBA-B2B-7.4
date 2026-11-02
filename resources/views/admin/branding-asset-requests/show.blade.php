@@ -78,13 +78,28 @@
                     @if ($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
                     <div class="form-group">
                         <label>Development Images (optional — multiple allowed; uses client's reference images if left blank)</label>
-                        <input type="file" name="images[]" class="form-control-file" accept="image/*" multiple>
+                        <div>
+                            <button type="button" id="convertImagesAddBtn" class="btn btn-sm btn-outline-primary mb-2"><i class="fas fa-plus mr-1"></i> Add Images</button>
+                            <input type="file" name="images[]" id="convertImagesInput" class="d-none" accept="image/*" multiple>
+                        </div>
+                        <small class="text-muted d-block mb-1">Click the star on any thumbnail to set it as the main/cover image.</small>
+                        <div id="convertImagePreview" class="mip-grid"></div>
                     </div>
                 </div>
                 <div class="card-footer">
                     <button class="btn btn-primary">Convert to Branding & Labels</button>
                 </div>
             </form>
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    initMultiImagePicker({
+                        inputId: 'convertImagesInput',
+                        addBtnId: 'convertImagesAddBtn',
+                        previewId: 'convertImagePreview',
+                        required: false
+                    });
+                });
+            </script>
         </div>
         @endif
     </div>

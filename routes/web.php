@@ -117,6 +117,9 @@ Route::middleware(['auth', 'role:admin,super_admin'])->prefix('admin')->group(fu
     // Quick inline rename from the sample's detail page (just the code, no other fields)
     Route::patch('/samples/{sample}/code', [\App\Http\Controllers\Admin\Web\SampleController::class, 'updateCode']);
 
+    // Remove a single image from an already-saved sample version
+    Route::delete('/samples/{sample}/versions/{version}/images/{image}', [\App\Http\Controllers\Admin\Web\SampleController::class, 'destroyVersionImage']);
+
     // Admin posting their own point/comment on a sample (visible to the client too)
     Route::post('/samples/{sample}/comment', [\App\Http\Controllers\Admin\Web\SampleController::class, 'storeComment']);
     Route::post('/samples/{sample}/size-chart', [\App\Http\Controllers\Admin\Web\SampleController::class, 'updateSizeChart']);
@@ -131,6 +134,7 @@ Route::middleware(['auth', 'role:admin,super_admin'])->prefix('admin')->group(fu
 
     Route::resource('branding-assets', \App\Http\Controllers\Admin\Web\BrandingAssetController::class);
     Route::post('/branding-assets/{brandingAsset}/comment', [\App\Http\Controllers\Admin\Web\BrandingAssetController::class, 'storeComment']);
+    Route::delete('/branding-assets/{brandingAsset}/versions/{version}/images/{image}', [\App\Http\Controllers\Admin\Web\BrandingAssetController::class, 'destroyVersionImage']);
 
     // Client-submitted new branding asset requests
     Route::get('/branding-asset-requests', [\App\Http\Controllers\Admin\Web\BrandingAssetRequestController::class, 'index']);

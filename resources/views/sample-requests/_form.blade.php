@@ -48,8 +48,12 @@
 
             <div class="form-group">
                 <label>{{ $sampleRequest->exists ? 'Add More Reference Images (optional)' : 'Reference Images (optional — you can select multiple)' }}</label>
-                <input type="file" name="reference_images[]" id="refImagesInput" class="form-control-file" accept="image/*" multiple>
-                <div id="refImagePreview" class="d-flex flex-wrap mt-2"></div>
+                <div>
+                    <button type="button" id="refImagesAddBtn" class="btn btn-sm btn-outline-primary mb-2"><i class="fas fa-plus mr-1"></i> Add Images</button>
+                    <input type="file" name="reference_images[]" id="refImagesInput" class="d-none" accept="image/*" multiple>
+                </div>
+                <small class="text-muted d-block mb-1">Click the star on any thumbnail to set it as the main image.</small>
+                <div id="refImagePreview" class="mip-grid"></div>
             </div>
 
             <hr>
@@ -162,22 +166,10 @@
         e.target.value = '';
     });
 
-    // Simple thumbnail preview of newly selected images before upload
-    document.getElementById('refImagesInput').addEventListener('change', function (e) {
-        var preview = document.getElementById('refImagePreview');
-        preview.innerHTML = '';
-        Array.from(e.target.files).forEach(function (file) {
-            var reader = new FileReader();
-            reader.onload = function (ev) {
-                var img = document.createElement('img');
-                img.src = ev.target.result;
-                img.width = 64; img.height = 64;
-                img.style.objectFit = 'cover';
-                img.style.borderRadius = '6px';
-                img.className = 'mr-2 mb-2 border';
-                preview.appendChild(img);
-            };
-            reader.readAsDataURL(file);
-        });
+    initMultiImagePicker({
+        inputId: 'refImagesInput',
+        addBtnId: 'refImagesAddBtn',
+        previewId: 'refImagePreview',
+        required: false
     });
 </script>

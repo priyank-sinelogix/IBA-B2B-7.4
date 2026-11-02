@@ -184,7 +184,12 @@
                     </div>
                     <div class="form-group">
                         <label>Reference Images (optional)</label>
-                        <input type="file" name="reference_images[]" class="form-control-file" accept="image/*" multiple>
+                        <div>
+                            <button type="button" id="requestAssetImagesAddBtn" class="btn btn-sm btn-outline-primary mb-2"><i class="fas fa-plus mr-1"></i> Add Images</button>
+                            <input type="file" name="reference_images[]" id="requestAssetImagesInput" class="d-none" accept="image/*" multiple>
+                        </div>
+                        <small class="text-muted d-block mb-1">Click the star on any thumbnail to set it as the main image.</small>
+                        <div id="requestAssetImagePreview" class="mip-grid"></div>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -195,6 +200,17 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        initMultiImagePicker({
+            inputId: 'requestAssetImagesInput',
+            addBtnId: 'requestAssetImagesAddBtn',
+            previewId: 'requestAssetImagePreview',
+            required: false
+        });
+    });
+</script>
 
 <!-- Revise comment modal -->
 <div class="modal fade" id="reviseAssetModal" tabindex="-1" role="dialog" aria-hidden="true">

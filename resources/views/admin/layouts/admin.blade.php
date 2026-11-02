@@ -151,6 +151,7 @@
             animation: adminToastIn .25s ease-out;
         }
         @keyframes adminToastIn{ from{ opacity:0; transform: translateY(-10px); } to{ opacity:1; transform: translateY(0); } }
+        .admin-toast.admin-toast-error{ background: #dc3545; }
     </style>
     @stack('styles')
 </head>
@@ -293,6 +294,9 @@
                 @if(session('success'))
                     <div id="successToast" class="admin-toast"><i class="fas fa-check-circle mr-2"></i>{{ session('success') }}</div>
                 @endif
+                @if(session('error'))
+                    <div id="errorToast" class="admin-toast admin-toast-error"><i class="fas fa-circle-exclamation mr-2"></i>{{ session('error') }}</div>
+                @endif
                 @yield('content')
             </div>
         </section>
@@ -302,6 +306,7 @@
 </div>
 
 @include('partials.image-lightbox')
+@include('partials.multi-image-picker')
 
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -340,13 +345,15 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        var toastEl = document.getElementById('successToast');
-        if (!toastEl) return;
-        setTimeout(function () {
-            toastEl.style.transition = 'opacity .3s ease';
-            toastEl.style.opacity = '0';
-            setTimeout(function () { toastEl.remove(); }, 300);
-        }, 3000);
+        ['successToast', 'errorToast'].forEach(function (id) {
+            var toastEl = document.getElementById(id);
+            if (!toastEl) return;
+            setTimeout(function () {
+                toastEl.style.transition = 'opacity .3s ease';
+                toastEl.style.opacity = '0';
+                setTimeout(function () { toastEl.remove(); }, 300);
+            }, 3000);
+        });
     });
 </script>
 @stack('scripts')

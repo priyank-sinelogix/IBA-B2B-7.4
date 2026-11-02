@@ -7,7 +7,9 @@ use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\Sample;
 use App\Models\SampleVersion;
+use App\Models\SampleVersionImage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class SampleController extends Controller
 {
@@ -257,6 +259,35 @@ class SampleController extends Controller
         AuditLog::record('sample.updated', $sample, $before, $sample->fresh()->only('style_name', 'fabric', 'color', 'status'));
 
         return back()->with('success', 'Sample updated.');
+    }
+
+    /**
+     * Remove one image from an already-saved version, without touching the
+     * rest or forcing a whole new version upload. If the removed image was
+     * the version's cover, the next remaining image (by sort order) is
+     * promoted automatically. Refuses to drop the last image.
+     */
+    public function destroyVersionImage(Sample $sample, SampleVersion $version, SampleVersionImage $image)
+    {
+        abort_unless($version->sample_id === $sample->id && $image->sample_version_id === $version->id, 404);
+
+        if ($version->images()->count() <= 1) {
+            return back()->with('error', 'A version must have at least one image — upload a replacement before removing the last one.');
+        }
+
+        $wasCover = $version->image_path === $image->image_path;
+
+        Storage::disk('public')->delete($image->image_path);
+        $image->delete();
+
+        if ($wasCover) {
+            $nextCover = $version->images()->first();
+            $version->update(['image_path' => $nextCover->image_path]);
+        }
+
+        AuditLog::record('sample.version_image_removed', $sample, null, ['version_id' => $version->id, 'image_path' => $image->image_path]);
+
+        return back()->with('success', 'Image removed.');
     }
 
     public function destroy(Sample $sample)
