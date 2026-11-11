@@ -15,7 +15,7 @@ class BrandingAssetController extends Controller
 {
     public function index(Request $request)
     {
-        $query = BrandingAsset::with(['company', 'latestVersion']);
+        $query = BrandingAsset::with(['company', 'latestVersion'])->withExists('unreadClientComments');
 
         if ($request->filled('company_id')) {
             $query->where('company_id', $request->get('company_id'));
@@ -110,11 +110,13 @@ class BrandingAssetController extends Controller
             'applicable_to' => $data['applicable_to'] ?? null,
         ]);
 
-        // Uploading new images = new version + resets status to pending for re-approval
+        // Uploading new images = new version, presented to the client for a
+        // fresh decision — same "ball's in your court" state as a reply,
+        // distinct from the untouched "pending" of a brand-new asset.
         if ($request->hasFile('images')) {
             $nextVersion = ($brandingAsset->versions()->max('version_no') ?? 0) + 1;
             $this->storeVersion($request, $brandingAsset, $nextVersion);
-            $brandingAsset->update(['status' => 'pending']);
+            $brandingAsset->update(['status' => 'pending_customer_approval']);
         }
 
         AuditLog::record('branding_asset.updated', $brandingAsset, $before, $brandingAsset->fresh()->only('name', 'category', 'applicable_to', 'status'));
@@ -171,7 +173,18 @@ class BrandingAssetController extends Controller
             'action' => 'comment',
         ]);
 
-        AuditLog::record('branding_asset.comment_added', $brandingAsset, null, ['comment' => $request->input('comment')]);
+        // Only a reply to an open revision request earns the "replied"
+        // status — it means "we've addressed what you asked for". Any other
+        // state (pending, pending_customer_approval, approved, already
+        // replied) already says what it needs to; a plain comment shouldn't
+        // override it. The "New" badge covers notifying about the reply
+        // itself, independent of this status.
+        $statusBefore = $brandingAsset->status;
+        if ($brandingAsset->status === 'revision_requested') {
+            $brandingAsset->update(['status' => 'replied']);
+        }
+
+        AuditLog::record('branding_asset.comment_added', $brandingAsset, ['status' => $statusBefore], ['comment' => $request->input('comment'), 'status' => $brandingAsset->status]);
 
         return back()->with('success', 'Comment added.');
     }

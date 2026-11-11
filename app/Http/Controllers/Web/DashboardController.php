@@ -32,7 +32,7 @@ class DashboardController extends Controller
 
         $pendingSamples = Sample::with('latestVersion')
             ->where('company_id', $companyId)
-            ->whereIn('status', ['pending', 'changes_requested'])
+            ->whereIn('status', ['pending', 'changes_requested', 'pending_customer_approval', 'replied'])
             ->latest('submitted_at')->take(5)->get();
 
         $orders = VmsOrderMatcher::recentOrders($skuCodes, 5);

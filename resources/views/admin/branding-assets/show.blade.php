@@ -26,6 +26,8 @@
                 <p>
                     @if($brandingAsset->status == 'pending') <span class="badge badge-pending">Pending Approval</span>
                     @elseif($brandingAsset->status == 'approved') <span class="badge badge-approved">Approved</span>
+                    @elseif($brandingAsset->status == 'pending_customer_approval') <span class="badge badge-pca">Pending Customer Approval</span>
+                    @elseif($brandingAsset->status == 'replied') <span class="badge badge-replied">Replied</span>
                     @else <span class="badge badge-changes">Revision Requested</span> @endif
                 </p>
             </div>

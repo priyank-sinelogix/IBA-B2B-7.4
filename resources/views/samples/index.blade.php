@@ -9,6 +9,8 @@
             <a href="?status=pending" class="btn btn-sm {{ request('status')=='pending' ? 'btn-iba' : 'btn-outline-secondary' }}">Pending</a>
             <a href="?status=approved" class="btn btn-sm {{ request('status')=='approved' ? 'btn-iba' : 'btn-outline-secondary' }}">Approved</a>
             <a href="?status=changes_requested" class="btn btn-sm {{ request('status')=='changes_requested' ? 'btn-iba' : 'btn-outline-secondary' }}">Changes Requested</a>
+            <a href="?status=pending_customer_approval" class="btn btn-sm {{ request('status')=='pending_customer_approval' ? 'btn-iba' : 'btn-outline-secondary' }}">Pending Your Approval</a>
+            <a href="?status=replied" class="btn btn-sm {{ request('status')=='replied' ? 'btn-iba' : 'btn-outline-secondary' }}">Replied</a>
             <a href="?" class="btn btn-sm btn-outline-secondary">All</a>
         </div>
     </div>
@@ -40,6 +42,8 @@
                     <td>
                         @if($sample->status == 'pending') <span class="badge badge-pending">Pending</span>
                         @elseif($sample->status == 'approved') <span class="badge badge-approved">Approved</span>
+                        @elseif($sample->status == 'pending_customer_approval') <span class="badge badge-pca">Pending Your Approval</span>
+                        @elseif($sample->status == 'replied') <span class="badge badge-replied">Replied</span>
                         @else <span class="badge badge-changes">Changes Requested</span> @endif
                     </td>
                     <td>{{ optional($sample->submitted_at)->format('d M Y') }}</td>

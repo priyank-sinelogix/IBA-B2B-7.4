@@ -33,6 +33,8 @@
                 <p>
                     @if($sample->status == 'pending') <span class="badge badge-pending">Pending</span>
                     @elseif($sample->status == 'approved') <span class="badge badge-approved">Approved</span>
+                    @elseif($sample->status == 'pending_customer_approval') <span class="badge badge-pca">Pending Customer Approval</span>
+                    @elseif($sample->status == 'replied') <span class="badge badge-replied">Replied</span>
                     @else <span class="badge badge-changes">Changes Requested</span> @endif
                 </p>
             </div>

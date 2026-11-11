@@ -69,6 +69,7 @@ Route::middleware(['auth', 'customer.scope'])->group(function () {
     Route::get('/samples/{sample}', [SampleWebController::class, 'show']);
     Route::post('/samples/{sample}/approve', [SampleWebController::class, 'approve']);
     Route::post('/samples/{sample}/revise', [SampleWebController::class, 'requestRevision']);
+    Route::post('/samples/{sample}/comment', [SampleWebController::class, 'storeComment']);
     Route::post('/samples/{sample}/size-chart/approve', [SampleWebController::class, 'approveSizeChart']);
 
     Route::get('/sample-requests', [SampleRequestWebController::class, 'index']);
@@ -82,6 +83,7 @@ Route::middleware(['auth', 'customer.scope'])->group(function () {
     Route::get('/branding-assets/{brandingAsset}', [BrandingAssetWebController::class, 'show']);
     Route::post('/branding-assets/{brandingAsset}/approve', [BrandingAssetWebController::class, 'approve']);
     Route::post('/branding-assets/{brandingAsset}/revise', [BrandingAssetWebController::class, 'requestRevision']);
+    Route::post('/branding-assets/{brandingAsset}/comment', [BrandingAssetWebController::class, 'storeComment']);
 
     Route::get('/orders', [OrderWebController::class, 'index']);
 

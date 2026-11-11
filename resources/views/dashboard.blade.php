@@ -91,9 +91,11 @@
                         <div class="text-muted small">Color: {{ $sample->color }}</div>
                         <div class="text-muted small">Submitted on {{ optional($sample->submitted_at)->format('d M Y') }}</div>
                     </div>
-                    <span class="badge badge-{{ $sample->status == 'pending' ? 'pending' : 'changes' }} mr-3">
-                        {{ $sample->status == 'pending' ? 'Pending' : 'Changes Requested' }}
-                    </span>
+                    @php
+                        $statusBadgeClass = ['pending' => 'pending', 'pending_customer_approval' => 'pca', 'replied' => 'replied'][$sample->status] ?? 'changes';
+                        $statusLabel = ['pending' => 'Pending', 'pending_customer_approval' => 'Pending Your Approval', 'replied' => 'Replied'][$sample->status] ?? 'Changes Requested';
+                    @endphp
+                    <span class="badge badge-{{ $statusBadgeClass }} mr-3">{{ $statusLabel }}</span>
                     <form method="POST" action="{{ url('/samples/'.$sample->id.'/approve') }}" class="mr-2">@csrf
                         <button class="btn btn-sm btn-outline-success">Approve</button>
                     </form>

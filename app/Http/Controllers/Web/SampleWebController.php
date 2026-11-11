@@ -100,6 +100,24 @@ class SampleWebController extends Controller
         return back()->with('success', 'Revision request sent.');
     }
 
+    public function storeComment(Request $request, Sample $sample)
+    {
+        $this->authorizeCompany($request, $sample);
+        $request->validate(['comment' => 'required|string|max:2000']);
+
+        SampleComment::create([
+            'sample_id' => $sample->id,
+            'sample_version_id' => optional($sample->latestVersion)->id,
+            'user_id' => $request->user()->id,
+            'comment' => $request->input('comment'),
+            'action' => 'comment',
+        ]);
+
+        AuditLog::record('sample.comment_added', $sample, null, ['comment' => $request->input('comment')]);
+
+        return back()->with('success', 'Comment added.');
+    }
+
     private function authorizeCompany(Request $request, Sample $sample): void
     {
         if ($sample->company_id !== $request->user()->company_id) {

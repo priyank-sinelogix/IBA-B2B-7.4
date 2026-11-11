@@ -33,9 +33,9 @@ class BrandingAssetWebController extends Controller
             $query->where('category', $request->get('category'));
         }
 
-        $assets = $query->with('latestVersion')->latest('submitted_at')->get();
+        $assets = $query->with('latestVersion')->withExists('unreadAdminComments')->latest('submitted_at')->get();
 
-        $pending = $assets->whereIn('status', ['pending', 'revision_requested'])->values();
+        $pending = $assets->whereIn('status', ['pending', 'revision_requested', 'pending_customer_approval', 'replied'])->values();
         $approved = $assets->where('status', 'approved')->values();
 
         // Summary cards: one per category, counted off the unfiltered company set
@@ -158,6 +158,24 @@ class BrandingAssetWebController extends Controller
         AuditLog::record('branding_asset_request.created', $brandingAssetRequest, null, $brandingAssetRequest->only('name', 'category'));
 
         return redirect('/branding-assets')->with('success', 'Your request has been submitted to IBA.');
+    }
+
+    public function storeComment(Request $request, BrandingAsset $brandingAsset)
+    {
+        $this->authorizeCompany($request, $brandingAsset);
+        $request->validate(['comment' => 'required|string|max:2000']);
+
+        BrandingAssetComment::create([
+            'branding_asset_id' => $brandingAsset->id,
+            'branding_asset_version_id' => optional($brandingAsset->latestVersion)->id,
+            'user_id' => $request->user()->id,
+            'comment' => $request->input('comment'),
+            'action' => 'comment',
+        ]);
+
+        AuditLog::record('branding_asset.comment_added', $brandingAsset, null, ['comment' => $request->input('comment')]);
+
+        return back()->with('success', 'Comment added.');
     }
 
     private function authorizeCompany(Request $request, BrandingAsset $brandingAsset): void

@@ -180,7 +180,18 @@ class SampleController extends Controller
             'action' => 'comment',
         ]);
 
-        AuditLog::record('sample.comment_added', $sample, null, ['comment' => $request->input('comment')]);
+        // Only a reply to an open revision request earns the "replied"
+        // status — it means "we've addressed what you asked for". Any other
+        // state (pending, pending_customer_approval, approved, already
+        // replied) already says what it needs to; a plain comment shouldn't
+        // override it. The "New" badge covers notifying about the reply
+        // itself, independent of this status.
+        $statusBefore = $sample->status;
+        if ($sample->status === 'changes_requested') {
+            $sample->update(['status' => 'replied']);
+        }
+
+        AuditLog::record('sample.comment_added', $sample, ['status' => $statusBefore], ['comment' => $request->input('comment'), 'status' => $sample->status]);
 
         return back()->with('success', 'Comment added.');
     }
@@ -249,11 +260,13 @@ class SampleController extends Controller
             'color' => $data['color'] ?? null,
         ]);
 
-        // Uploading new images = new version + resets status to pending for re-approval
+        // Uploading new images = new version, presented to the client for a
+        // fresh decision — same "ball's in your court" state as a reply,
+        // distinct from the untouched "pending" of a brand-new sample.
         if ($request->hasFile('images')) {
             $nextVersion = ($sample->versions()->max('version_no') ?? 0) + 1;
             $this->storeVersion($request, $sample, $nextVersion);
-            $sample->update(['status' => 'pending']);
+            $sample->update(['status' => 'pending_customer_approval']);
         }
 
         AuditLog::record('sample.updated', $sample, $before, $sample->fresh()->only('style_name', 'fabric', 'color', 'status'));

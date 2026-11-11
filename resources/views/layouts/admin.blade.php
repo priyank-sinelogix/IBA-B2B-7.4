@@ -28,6 +28,8 @@
         .badge-pending{ background:#fff3cd; color:#8a6d00; }
         .badge-approved{ background:#d7f7ea; color:#0a7a52; }
         .badge-changes{ background:#ffe3d9; color:#b34700; }
+        .badge-pca{ background:#e0e7ff; color:#3730a3; }
+        .badge-replied{ background:#dbeafe; color:#1e40af; }
         .btn-iba{ background:var(--iba-navy); color:#fff; }
         .btn-iba:hover{ background:#0b1f38; color:#fff; }
         .navbar-white{ border-bottom:1px solid #eef0f2; }
@@ -150,7 +152,14 @@
                     </li>
                     <li class="nav-item">
                         <a href="{{ url('/branding-assets') }}" class="nav-link {{ request()->is('branding-assets*') ? 'active' : '' }}">
-                            <i class="nav-icon fas fa-tags"></i><p>Branding & Labels</p>
+                            <i class="nav-icon fas fa-tags"></i><p>Branding & Labels
+                                @php
+                                    $unreadAssetCommentCount = auth()->user() ? \App\Models\BrandingAsset::where('company_id', auth()->user()->company_id)->hasUnreadAdminComment()->count() : 0;
+                                @endphp
+                                @if($unreadAssetCommentCount > 0)
+                                    <span class="badge badge-danger right">{{ $unreadAssetCommentCount }}</span>
+                                @endif
+                            </p>
                         </a>
                     </li>
                 </ul>

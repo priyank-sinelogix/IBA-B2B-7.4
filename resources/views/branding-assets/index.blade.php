@@ -46,6 +46,8 @@
     <a href="?status=pending" class="btn btn-sm {{ request('status')=='pending' ? 'btn-iba' : 'btn-outline-secondary' }} mb-1">Pending Approval</a>
     <a href="?status=approved" class="btn btn-sm {{ request('status')=='approved' ? 'btn-iba' : 'btn-outline-secondary' }} mb-1">Approved</a>
     <a href="?status=revision_requested" class="btn btn-sm {{ request('status')=='revision_requested' ? 'btn-iba' : 'btn-outline-secondary' }} mb-1">Revision Requested</a>
+    <a href="?status=pending_customer_approval" class="btn btn-sm {{ request('status')=='pending_customer_approval' ? 'btn-iba' : 'btn-outline-secondary' }} mb-1">Pending Your Approval</a>
+    <a href="?status=replied" class="btn btn-sm {{ request('status')=='replied' ? 'btn-iba' : 'btn-outline-secondary' }} mb-1">Replied</a>
     @foreach(\App\Models\BrandingAsset::CATEGORIES as $key => $label)
         <a href="?category={{ $key }}" class="btn btn-sm {{ request('category')==$key ? 'btn-iba' : 'btn-outline-secondary' }} mb-1">{{ $label }}s</a>
     @endforeach
@@ -61,14 +63,21 @@
                 <div class="d-flex align-items-center p-3 border-bottom">
                     <img src="{{ optional($asset->latestVersion)->coverUrl() ?? 'https://via.placeholder.com/56' }}" width="56" height="56" style="object-fit:cover;border-radius:8px;" class="mr-3">
                     <div class="flex-grow-1">
-                        <div class="font-weight-bold">{{ $asset->name }}</div>
+                        <div class="font-weight-bold">
+                            {{ $asset->name }}
+                            @if($asset->unread_admin_comments_exists ?? false)
+                                <span class="badge badge-danger ml-1" title="New comment from IBA team"><i class="fas fa-comment-dots"></i> New</span>
+                            @endif
+                        </div>
                         <div class="text-muted small">Category: {{ $asset->categoryLabel() }}</div>
                         <div class="text-muted small">For: {{ $asset->applicable_to ?? '—' }}</div>
                         <div class="text-muted small">Version: v{{ optional($asset->latestVersion)->version_no ?? 1 }}</div>
                     </div>
-                    <span class="badge badge-{{ $asset->status == 'pending' ? 'pending' : 'changes' }} mr-3">
-                        {{ $asset->status == 'pending' ? 'Pending Approval' : 'Revision Requested' }}
-                    </span>
+                    @php
+                        $assetBadgeClass = ['pending' => 'pending', 'pending_customer_approval' => 'pca', 'replied' => 'replied'][$asset->status] ?? 'changes';
+                        $assetStatusLabel = ['pending' => 'Pending Approval', 'pending_customer_approval' => 'Pending Your Approval', 'replied' => 'Replied'][$asset->status] ?? 'Revision Requested';
+                    @endphp
+                    <span class="badge badge-{{ $assetBadgeClass }} mr-3">{{ $assetStatusLabel }}</span>
                     <form method="POST" action="{{ url('/branding-assets/'.$asset->id.'/approve') }}" class="mr-2">
                         @csrf
                         <button class="btn btn-sm btn-outline-success">Approve</button>
@@ -94,7 +103,12 @@
                     @forelse($approved as $asset)
                         <tr>
                             <td><img src="{{ optional($asset->latestVersion)->coverUrl() ?? 'https://via.placeholder.com/40' }}" width="36" height="36" style="object-fit:cover;border-radius:6px;"></td>
-                            <td><a href="{{ url('/branding-assets/'.$asset->id) }}">{{ $asset->name }}</a></td>
+                            <td>
+                                <a href="{{ url('/branding-assets/'.$asset->id) }}">{{ $asset->name }}</a>
+                                @if($asset->unread_admin_comments_exists ?? false)
+                                    <span class="badge badge-danger ml-1" title="New comment from IBA team"><i class="fas fa-comment-dots"></i> New</span>
+                                @endif
+                            </td>
                             <td>{{ $asset->categoryLabel() }}</td>
                             <td>v{{ optional($asset->latestVersion)->version_no ?? 1 }}</td>
                             <td><span class="badge badge-approved">Approved</span></td>

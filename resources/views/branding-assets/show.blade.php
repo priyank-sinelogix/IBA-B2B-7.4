@@ -19,7 +19,13 @@
                 <p class="text-muted mb-1">Category: {{ $brandingAsset->categoryLabel() }}</p>
                 <p class="text-muted">Applicable To: {{ $brandingAsset->applicable_to ?? '—' }}</p>
 
-                <div class="d-flex justify-content-center mt-3">
+                <div class="d-flex flex-column align-items-center mt-3">
+                    @if($brandingAsset->status === 'pending_customer_approval')
+                        <span class="badge badge-pca p-2 mb-2"><i class="fas fa-hourglass-half mr-1"></i> New Version Uploaded — Awaiting Your Approval</span>
+                    @elseif($brandingAsset->status === 'replied')
+                        <span class="badge badge-replied p-2 mb-2"><i class="fas fa-reply mr-1"></i> IBA Team Added a Reply</span>
+                    @endif
+                <div class="d-flex justify-content-center">
                     @if($brandingAsset->status === 'approved')
                         <span class="badge badge-approved p-2"><i class="fas fa-check mr-1"></i> You Approved This Asset</span>
                     @else
@@ -31,6 +37,7 @@
                             <i class="fas fa-redo mr-1"></i> Request Revision
                         </button>
                     @endif
+                </div>
                 </div>
             </div>
         </div>
@@ -79,6 +86,17 @@
                 @empty
                 <p class="text-muted text-center">No comments yet.</p>
                 @endforelse
+            </div>
+
+            <!-- Neutral reply — posts a comment only, no status change. "Approve" / "Request Revision" above are the actions that change status. -->
+            <div class="card-footer">
+                <form method="POST" action="{{ url('/branding-assets/'.$brandingAsset->id.'/comment') }}">
+                    @csrf
+                    <div class="form-group mb-2">
+                        <textarea name="comment" class="form-control" rows="2" placeholder="Ask a question or add a note..." required></textarea>
+                    </div>
+                    <button class="btn btn-sm btn-primary">Post Comment</button>
+                </form>
             </div>
         </div>
     </div>

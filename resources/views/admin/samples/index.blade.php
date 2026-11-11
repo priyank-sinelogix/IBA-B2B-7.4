@@ -26,6 +26,8 @@
                 <option value="pending" {{ request('status')=='pending'?'selected':'' }}>Pending</option>
                 <option value="approved" {{ request('status')=='approved'?'selected':'' }}>Approved</option>
                 <option value="changes_requested" {{ request('status')=='changes_requested'?'selected':'' }}>Changes Requested</option>
+                <option value="pending_customer_approval" {{ request('status')=='pending_customer_approval'?'selected':'' }}>Pending Customer Approval</option>
+                <option value="replied" {{ request('status')=='replied'?'selected':'' }}>Replied</option>
             </select>
             @include('admin.partials.list-toolbar', ['searchPlaceholder' => 'Search code, style, fabric...'])
         </form>
@@ -48,6 +50,8 @@
                     <td>
                         @if($sample->status == 'pending') <span class="badge badge-pending">Pending</span>
                         @elseif($sample->status == 'approved') <span class="badge badge-approved">Approved</span>
+                        @elseif($sample->status == 'pending_customer_approval') <span class="badge badge-pca">Pending Customer Approval</span>
+                        @elseif($sample->status == 'replied') <span class="badge badge-replied">Replied</span>
                         @else <span class="badge badge-changes">Changes Requested</span> @endif
                     </td>
                     <td>{{ optional($sample->submitted_at)->format('d M Y') }}</td>

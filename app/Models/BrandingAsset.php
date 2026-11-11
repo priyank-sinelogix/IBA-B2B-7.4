@@ -51,4 +51,43 @@ class BrandingAsset extends Model
     {
         return self::CATEGORIES[$this->category] ?? $this->category;
     }
+
+    // Mirrors Sample's turn-based unread tracking: "unread" means the LAST
+    // word on this asset belongs to the other side, and stays flagged until
+    // this side posts their own reply (see App\Models\Sample for details).
+    public function unreadAdminComments()
+    {
+        return $this->hasMany(BrandingAssetComment::class)
+            ->whereHas('user', function ($uq) {
+                $uq->whereIn('role', ['admin', 'super_admin']);
+            })
+            ->where('branding_asset_comments.id', function ($q) {
+                $q->selectRaw('MAX(id)')
+                    ->from('branding_asset_comments as bac2')
+                    ->whereColumn('bac2.branding_asset_id', 'branding_asset_comments.branding_asset_id');
+            });
+    }
+
+    public function unreadClientComments()
+    {
+        return $this->hasMany(BrandingAssetComment::class)
+            ->whereHas('user', function ($uq) {
+                $uq->where('role', 'customer');
+            })
+            ->where('branding_asset_comments.id', function ($q) {
+                $q->selectRaw('MAX(id)')
+                    ->from('branding_asset_comments as bac2')
+                    ->whereColumn('bac2.branding_asset_id', 'branding_asset_comments.branding_asset_id');
+            });
+    }
+
+    public function scopeHasUnreadAdminComment($query)
+    {
+        return $query->whereHas('unreadAdminComments');
+    }
+
+    public function scopeHasUnreadClientComment($query)
+    {
+        return $query->whereHas('unreadClientComments');
+    }
 }
