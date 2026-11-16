@@ -164,6 +164,16 @@ class SiteController extends Controller
 
     public function submitContact(\Illuminate\Http\Request $request)
     {
+        // Honeypot: hidden from people (see contact.blade.php), bots fill every
+        // field they find. Pretend it worked so the bot gets no signal to adapt to.
+        if (filled($request->input('contact_hp'))) {
+            return redirect('/contact')->with('success', "Thanks! We've received your message and will get back to you within 24 hours.");
+        }
+
+        if (! $this->recaptchaPasses($request)) {
+            return back()->withInput()->withErrors(['captcha' => 'Please confirm you are not a robot and try again.']);
+        }
+
         $data = $request->validate([
             'first_name' => 'required|string|max:100',
             'last_name' => 'required|string|max:100',
@@ -224,5 +234,38 @@ class SiteController extends Controller
         }
 
         return redirect('/contact')->with('success', "Thanks! We've received your message and will get back to you within 24 hours.");
+    }
+
+    /**
+     * Server-side reCAPTCHA v2 check — the widget alone is useless since a bot
+     * can POST /contact directly. Skipped when no secret key is configured so
+     * local/dev setups without keys keep working. Fails closed if Google can't
+     * be reached or says no.
+     */
+    private function recaptchaPasses(\Illuminate\Http\Request $request): bool
+    {
+        $secret = config('services.recaptcha.secret_key');
+        if (! $secret) {
+            return true;
+        }
+
+        $token = $request->input('g-recaptcha-response');
+        if (! $token) {
+            return false;
+        }
+
+        try {
+            $result = Http::asForm()->timeout(10)->post('https://www.google.com/recaptcha/api/siteverify', [
+                'secret' => $secret,
+                'response' => $token,
+                'remoteip' => $request->ip(),
+            ]);
+
+            return $result->successful() && $result->json('success') === true;
+        } catch (\Throwable $e) {
+            Log::error('reCAPTCHA verification failed: '.$e->getMessage());
+
+            return false;
+        }
     }
 }

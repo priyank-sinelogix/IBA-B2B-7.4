@@ -80,6 +80,12 @@
     border-radius: 10px; padding: 13px 16px; font-size: .85rem; margin-bottom: 20px; font-weight: 600;
 }
 
+.alert-error {
+    display: flex; align-items: center; gap: 10px; background: #fdecea; color: #b42318;
+    border-radius: 10px; padding: 13px 16px; font-size: .85rem; margin-bottom: 14px; font-weight: 600;
+}
+.field-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
 @media (max-width: 900px) {
     .contact-hero { border-radius: 0 0 20px 20px; padding: 40px 24px 34px; }
     .contact-hero-inner h1 { font-size: 1.8rem; }

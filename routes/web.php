@@ -36,7 +36,7 @@ Route::get('/sustainability', [SiteController::class, 'sustainability']);
 Route::get('/media', [SiteController::class, 'media']);
 Route::get('/awards', [SiteController::class, 'awards']);
 Route::get('/contact', [SiteController::class, 'contact']);
-Route::post('/contact', [SiteController::class, 'submitContact']);
+Route::post('/contact', [SiteController::class, 'submitContact'])->middleware('throttle:5,1');
 Route::get('/privacy-policy', [SiteController::class, 'privacyPolicy']);
 
 // SEO landing pages (Phase 2)

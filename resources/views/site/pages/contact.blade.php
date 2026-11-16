@@ -103,6 +103,19 @@
                         <option>Other</option>
                     </select>
                 </div>
+                {{-- Honeypot: invisible to people, bots fill it. See SiteController::submitContact. --}}
+                <div class="field-hp" aria-hidden="true">
+                    <label>Leave this field empty</label>
+                    <input type="text" name="contact_hp" value="" tabindex="-1" autocomplete="off">
+                </div>
+                @if (config('services.recaptcha.site_key'))
+                    <div class="field">
+                        <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
+                        <div class="alert-error" id="captchaError" style="margin-top:10px; {{ $errors->has('captcha') ? '' : 'display:none;' }}">
+                            <i class="fas fa-circle-exclamation"></i> <span>{{ $errors->first('captcha') ?: 'Please tick "I\'m not a robot" before submitting.' }}</span>
+                        </div>
+                    </div>
+                @endif
                 <div class="contact-form-actions">
                     <button type="submit" class="btn btn-teal"><i class="fas fa-paper-plane"></i> Submit</button>
                     <a href="https://calendar.app.google/qgyUmtXeovdwHFUB6" class="btn btn-outline-navy"><i class="far fa-calendar"></i> Book a Meeting</a>
@@ -119,10 +132,20 @@
 </div>
 
 @push('page-scripts')
+@if (config('services.recaptcha.site_key'))
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+@endif
 <script>
     // Prevents a double-click (or double-tap) from firing two POSTs while the
     // form is submitting — the cause of clients getting duplicate emails.
-    document.getElementById('contactForm').addEventListener('submit', function () {
+    document.getElementById('contactForm').addEventListener('submit', function (e) {
+        // Catch an un-ticked captcha client-side so the visitor doesn't lose a round trip.
+        if (typeof grecaptcha !== 'undefined' && document.querySelector('.g-recaptcha') && !grecaptcha.getResponse()) {
+            e.preventDefault();
+            var err = document.getElementById('captchaError');
+            if (err) { err.style.display = 'flex'; }
+            return;
+        }
         var btn = this.querySelector('button[type=submit]');
         if (btn) {
             btn.disabled = true;
