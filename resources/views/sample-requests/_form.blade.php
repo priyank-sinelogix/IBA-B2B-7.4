@@ -6,6 +6,14 @@
         <div class="card-body">
             @if ($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
 
+            @if($designSubmission ?? null)
+                <input type="hidden" name="design_submission_id" value="{{ $designSubmission->id }}">
+                <div class="alert alert-info">
+                    <i class="fas fa-swatchbook mr-1"></i>
+                    Pre-filled from your Design Library selection <strong>{{ $designSubmission->reference }}</strong>. Add a style name and anything else below, then submit.
+                </div>
+            @endif
+
             <div class="form-group">
                 <label>Style Name</label>
                 <input type="text" name="style_name" class="form-control" value="{{ old('style_name', $sampleRequest->style_name) }}" required>

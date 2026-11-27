@@ -26,9 +26,24 @@ class SampleRequestWebController extends Controller
         return view('sample-requests.index', compact('requests'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('sample-requests.create');
+        // Arriving from My Selections (Design Library): carry the chosen print / fabric codes forward.
+        $designSubmission = null;
+        $sampleRequest = new SampleRequest();
+
+        if ($request->filled('from_selection')) {
+            $designSubmission = \App\Models\DesignSubmission::where('user_id', $request->user()->id)
+                ->whereNull('sample_request_id')
+                ->with('selections')
+                ->find($request->get('from_selection'));
+
+            if ($designSubmission) {
+                $sampleRequest = new SampleRequest($designSubmission->sampleRequestPrefill());
+            }
+        }
+
+        return view('sample-requests.create', compact('sampleRequest', 'designSubmission'));
     }
 
     public function edit(Request $request, SampleRequest $sampleRequest)
@@ -138,6 +153,7 @@ class SampleRequestWebController extends Controller
             'description' => 'nullable|string|max:2000',
             'reference_images' => 'nullable|array',
             'reference_images.*' => 'image|max:40960',
+            'design_submission_id' => 'nullable|integer',
         ]);
 
         $sampleRequest = SampleRequest::create([
@@ -189,6 +205,14 @@ class SampleRequestWebController extends Controller
                 'xxxxxl' => $request->input('xxxxxl.'.$i),
                 'sort_order' => $i,
             ]);
+        }
+
+        // Tie the Design Library shortlist to this request so the IBA team sees the exact codes.
+        if (! empty($data['design_submission_id'])) {
+            \App\Models\DesignSubmission::where('id', $data['design_submission_id'])
+                ->where('user_id', $request->user()->id)
+                ->whereNull('sample_request_id')
+                ->update(['sample_request_id' => $sampleRequest->id, 'status' => 'sampling_requested']);
         }
 
         return redirect('/sample-requests')->with('success', 'Your sample request has been submitted to IBA.');

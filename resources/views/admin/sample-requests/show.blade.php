@@ -38,6 +38,30 @@
             </div>
         </div>
 
+        @if($sampleRequest->designSubmission)
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title">From Design Library selection</h3>
+                <a href="{{ url('/admin/design-library/submissions/'.$sampleRequest->designSubmission->id) }}" class="small">{{ $sampleRequest->designSubmission->reference }}</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Type</th><th>Code</th><th>Name</th><th>Colour</th></tr></thead>
+                    <tbody>
+                    @foreach($sampleRequest->designSubmission->selections as $sel)
+                        <tr>
+                            <td class="text-capitalize">{{ $sel->item_type }}</td>
+                            <td>{{ $sel->item_code }}</td>
+                            <td>{{ $sel->item_name }}</td>
+                            <td>{{ $sel->colour_name ?: '—' }}</td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        @endif
+
         @if($sampleRequest->status != 'converted')
         <div class="card">
             <div class="card-header"><h3 class="card-title">Update Status</h3></div>

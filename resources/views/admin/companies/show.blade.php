@@ -46,6 +46,58 @@
             </div>
         </div>
 
+        @php
+            $assignedPrints = $company->designPrints()->where('design_prints.visibility', '!=', 'public')->count();
+            $assignedFabrics = $company->designFabrics()->where('design_fabrics.visibility', '!=', 'public')->count();
+        @endphp
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Design &amp; Fabric Library access</h3></div>
+            <div class="card-body">
+                <p class="small text-muted mb-2">Everything marked "All clients" is visible to this company. These are the extra restricted / exclusive items assigned to it:</p>
+                <div class="mb-3">
+                    <a href="{{ url('/admin/design-library/prints?company_id='.$company->id) }}" class="btn btn-sm btn-outline-secondary mr-1">{{ number_format($assignedPrints) }} print(s)</a>
+                    <a href="{{ url('/admin/design-library/fabrics?company_id='.$company->id) }}" class="btn btn-sm btn-outline-secondary">{{ number_format($assignedFabrics) }} fabric(s)</a>
+                </div>
+
+                <form method="POST" action="{{ url('/admin/companies/'.$company->id.'/design-library/assign') }}">
+                    @csrf
+                    <div class="form-row">
+                        <div class="form-group col-6 mb-2">
+                            <select name="type" class="form-control form-control-sm">
+                                <option value="prints">Prints</option>
+                                <option value="fabrics">Fabrics</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-6 mb-2">
+                            <select name="action" class="form-control form-control-sm" id="dlAssignAction">
+                                <option value="assign">Give access</option>
+                                <option value="unassign">Remove access</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group mb-2" id="dlAssignVisibility">
+                        <select name="visibility" class="form-control form-control-sm">
+                            <option value="restricted">Restricted — only assigned clients</option>
+                            <option value="exclusive">Exclusive — only assigned clients, tagged</option>
+                        </select>
+                        <small class="text-muted">Applies to items that are currently visible to everyone; items already restricted or exclusive keep their level.</small>
+                    </div>
+                    <div class="form-group mb-2">
+                        <textarea name="codes" rows="3" class="form-control form-control-sm" placeholder="Paste codes — one per line or comma separated"></textarea>
+                    </div>
+                    <button class="btn btn-sm btn-primary">Apply</button>
+                </form>
+                <script>
+                    document.addEventListener('DOMContentLoaded', function () {
+                        var action = document.getElementById('dlAssignAction');
+                        var box = document.getElementById('dlAssignVisibility');
+                        var sync = function () { box.style.display = action.value === 'assign' ? '' : 'none'; };
+                        action.addEventListener('change', sync); sync();
+                    });
+                </script>
+            </div>
+        </div>
+
         <div class="card">
             <div class="card-header"><h3 class="card-title">Users ({{ $company->users->count() }})</h3></div>
             <div class="card-body p-0">

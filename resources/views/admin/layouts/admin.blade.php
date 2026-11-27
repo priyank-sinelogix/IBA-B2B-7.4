@@ -254,6 +254,16 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a href="{{ url('/admin/design-library') }}" class="nav-link {{ request()->is('admin/design-library*') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-swatchbook"></i><p>Design &amp; Fabric Library
+                                @php $newDesignSelections = \App\Models\DesignSubmission::where('status', 'submitted')->count(); @endphp
+                                @if($newDesignSelections > 0)
+                                    <span class="badge badge-danger right" title="New customer selections">{{ $newDesignSelections }}</span>
+                                @endif
+                            </p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a href="{{ url('/admin/finance') }}" class="nav-link {{ request()->is('admin/finance*') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-dollar-sign"></i><p>Finance / Ledger</p>
                         </a>

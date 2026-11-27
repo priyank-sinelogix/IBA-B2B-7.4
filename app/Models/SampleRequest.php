@@ -43,6 +43,12 @@ class SampleRequest extends Model
         return $this->hasMany(SampleRequestImage::class)->orderBy('sort_order');
     }
 
+    // The Design Library shortlist this request was created from (if any).
+    public function designSubmission()
+    {
+        return $this->hasOne(DesignSubmission::class);
+    }
+
     // Size chart the client fills in at request time (same grid used on the Sample later).
     public function sizeChartRows()
     {

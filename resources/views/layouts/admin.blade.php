@@ -131,6 +131,11 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a href="{{ url('/design-library') }}" class="nav-link {{ request()->is('design-library*') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-swatchbook"></i><p>Design &amp; Fabric Library</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a href="{{ url('/finance') }}" class="nav-link {{ request()->is('finance*') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-dollar-sign"></i><p>Finance</p>
                         </a>

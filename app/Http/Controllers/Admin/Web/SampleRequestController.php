@@ -33,7 +33,7 @@ class SampleRequestController extends Controller
 
     public function show(SampleRequest $sampleRequest)
     {
-        $sampleRequest->load('company', 'requestedBy', 'convertedSample', 'images', 'sizeChartRows');
+        $sampleRequest->load('company', 'requestedBy', 'convertedSample', 'images', 'sizeChartRows', 'designSubmission.selections');
         return view('admin.sample-requests.show', compact('sampleRequest'));
     }
 

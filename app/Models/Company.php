@@ -29,6 +29,17 @@ class Company extends Model
         return $this->hasMany(User::class);
     }
 
+    // Prints / fabrics a client has been specifically assigned (restricted + exclusive ones).
+    public function designPrints()
+    {
+        return $this->belongsToMany(DesignPrint::class, 'design_print_company', 'company_id', 'design_print_id');
+    }
+
+    public function designFabrics()
+    {
+        return $this->belongsToMany(DesignFabric::class, 'design_fabric_company', 'company_id', 'design_fabric_id');
+    }
+
     public function samples()
     {
         return $this->hasMany(Sample::class);

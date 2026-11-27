@@ -2,5 +2,5 @@
 @section('title', 'New Sample Request')
 
 @section('content')
-@include('sample-requests._form', ['sampleRequest' => new \App\Models\SampleRequest()])
+@include('sample-requests._form', ['sampleRequest' => $sampleRequest ?? new \App\Models\SampleRequest(), 'designSubmission' => $designSubmission ?? null])
 @endsection

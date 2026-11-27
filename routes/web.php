@@ -89,6 +89,17 @@ Route::middleware(['auth', 'customer.scope'])->group(function () {
 
     Route::get('/shipments', [ShipmentWebController::class, 'index']);
 
+    Route::get('/design-library', [\App\Http\Controllers\Web\DesignLibraryWebController::class, 'index']);
+    Route::get('/design-library/prints', [\App\Http\Controllers\Web\DesignPrintWebController::class, 'index']);
+    Route::get('/design-library/prints/{print}', [\App\Http\Controllers\Web\DesignPrintWebController::class, 'show']);
+    Route::get('/design-library/fabrics', [\App\Http\Controllers\Web\DesignFabricWebController::class, 'index']);
+    Route::get('/design-library/fabrics/{fabric}', [\App\Http\Controllers\Web\DesignFabricWebController::class, 'show']);
+    Route::get('/design-library/selections', [\App\Http\Controllers\Web\DesignSelectionWebController::class, 'index']);
+    Route::post('/design-library/selections', [\App\Http\Controllers\Web\DesignSelectionWebController::class, 'store']);
+    Route::post('/design-library/selections/toggle', [\App\Http\Controllers\Web\DesignSelectionWebController::class, 'toggle']);
+    Route::post('/design-library/selections/submit', [\App\Http\Controllers\Web\DesignSelectionWebController::class, 'submit']);
+    Route::delete('/design-library/selections/{selection}', [\App\Http\Controllers\Web\DesignSelectionWebController::class, 'destroy']);
+
     Route::get('/finance', [FinanceWebController::class, 'index']);
     Route::get('/finance/statement/download', [FinanceWebController::class, 'downloadStatement']);
 
@@ -114,6 +125,41 @@ Route::middleware(['auth', 'role:admin,super_admin'])->prefix('admin')->group(fu
     Route::resource('orders', \App\Http\Controllers\Admin\Web\OrderController::class)
         ->except(['create', 'store']);
     Route::resource('shipments', \App\Http\Controllers\Admin\Web\ShipmentController::class);
+    Route::get('/design-library', [\App\Http\Controllers\Admin\Web\DesignLibraryController::class, 'index']);
+    Route::prefix('design-library')->group(function () {
+        // Prints (static paths first so they are not swallowed by {print})
+        Route::get('prints', [\App\Http\Controllers\Admin\Web\DesignPrintController::class, 'index']);
+        Route::get('prints/create', [\App\Http\Controllers\Admin\Web\DesignPrintController::class, 'create']);
+        Route::post('prints', [\App\Http\Controllers\Admin\Web\DesignPrintController::class, 'store']);
+        Route::post('prints/bulk', [\App\Http\Controllers\Admin\Web\DesignPrintController::class, 'bulk']);
+        Route::get('prints/{print}/edit', [\App\Http\Controllers\Admin\Web\DesignPrintController::class, 'edit']);
+        Route::put('prints/{print}', [\App\Http\Controllers\Admin\Web\DesignPrintController::class, 'update']);
+        Route::delete('prints/{print}', [\App\Http\Controllers\Admin\Web\DesignPrintController::class, 'destroy']);
+        Route::post('prints/{print}/toggle', [\App\Http\Controllers\Admin\Web\DesignPrintController::class, 'toggle']);
+        Route::get('prints/{print}/original', [\App\Http\Controllers\Admin\Web\DesignPrintController::class, 'original']);
+
+        // Fabrics
+        Route::get('fabrics', [\App\Http\Controllers\Admin\Web\DesignFabricController::class, 'index']);
+        Route::get('fabrics/create', [\App\Http\Controllers\Admin\Web\DesignFabricController::class, 'create']);
+        Route::post('fabrics', [\App\Http\Controllers\Admin\Web\DesignFabricController::class, 'store']);
+        Route::post('fabrics/bulk', [\App\Http\Controllers\Admin\Web\DesignFabricController::class, 'bulk']);
+        Route::get('fabrics/{fabric}/edit', [\App\Http\Controllers\Admin\Web\DesignFabricController::class, 'edit']);
+        Route::put('fabrics/{fabric}', [\App\Http\Controllers\Admin\Web\DesignFabricController::class, 'update']);
+        Route::delete('fabrics/{fabric}', [\App\Http\Controllers\Admin\Web\DesignFabricController::class, 'destroy']);
+        Route::post('fabrics/{fabric}/toggle', [\App\Http\Controllers\Admin\Web\DesignFabricController::class, 'toggle']);
+
+        // Categories, bulk import, customer shortlists
+        Route::get('categories', [\App\Http\Controllers\Admin\Web\DesignCategoryController::class, 'index']);
+        Route::post('categories', [\App\Http\Controllers\Admin\Web\DesignCategoryController::class, 'store']);
+        Route::put('categories/{category}', [\App\Http\Controllers\Admin\Web\DesignCategoryController::class, 'update']);
+        Route::delete('categories/{category}', [\App\Http\Controllers\Admin\Web\DesignCategoryController::class, 'destroy']);
+        Route::get('import', [\App\Http\Controllers\Admin\Web\DesignImportController::class, 'index']);
+        Route::post('import', [\App\Http\Controllers\Admin\Web\DesignImportController::class, 'store']);
+        Route::get('submissions', [\App\Http\Controllers\Admin\Web\DesignSubmissionController::class, 'index']);
+        Route::get('submissions/{submission}', [\App\Http\Controllers\Admin\Web\DesignSubmissionController::class, 'show']);
+        Route::put('submissions/{submission}', [\App\Http\Controllers\Admin\Web\DesignSubmissionController::class, 'update']);
+    });
+    Route::post('companies/{company}/design-library/assign', [\App\Http\Controllers\Admin\Web\DesignAssignmentController::class, 'assign']);
     Route::resource('users', \App\Http\Controllers\Admin\Web\UserController::class);
 
     // Quick inline rename from the sample's detail page (just the code, no other fields)
