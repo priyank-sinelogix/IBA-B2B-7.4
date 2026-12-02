@@ -254,6 +254,11 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a href="{{ url('/admin/shipping-rates') }}" class="nav-link {{ request()->is('admin/shipping-rates*') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-ship"></i><p>Shipping Rates</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a href="{{ url('/admin/design-library') }}" class="nav-link {{ request()->is('admin/design-library*') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-swatchbook"></i><p>Design &amp; Fabric Library
                                 @php $newDesignSelections = \App\Models\DesignSubmission::where('status', 'submitted')->count(); @endphp

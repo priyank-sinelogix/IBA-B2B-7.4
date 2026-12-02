@@ -89,6 +89,9 @@ Route::middleware(['auth', 'customer.scope'])->group(function () {
 
     Route::get('/shipments', [ShipmentWebController::class, 'index']);
 
+    Route::get('/shipping-rates', [\App\Http\Controllers\Web\ShippingRateWebController::class, 'index']);
+    Route::get('/shipping-rates/pdf', [\App\Http\Controllers\Web\ShippingRateWebController::class, 'pdf']);
+
     Route::get('/design-library', [\App\Http\Controllers\Web\DesignLibraryWebController::class, 'index']);
     Route::get('/design-library/prints', [\App\Http\Controllers\Web\DesignPrintWebController::class, 'index']);
     Route::get('/design-library/prints/{print}', [\App\Http\Controllers\Web\DesignPrintWebController::class, 'show']);
@@ -125,6 +128,42 @@ Route::middleware(['auth', 'role:admin,super_admin'])->prefix('admin')->group(fu
     Route::resource('orders', \App\Http\Controllers\Admin\Web\OrderController::class)
         ->except(['create', 'store']);
     Route::resource('shipments', \App\Http\Controllers\Admin\Web\ShipmentController::class);
+
+    // Shipping Rates: upload -> draft -> preview -> publish, with version history
+    Route::prefix('shipping-rates')->group(function () {
+        $rates = \App\Http\Controllers\Admin\Web\ShippingRateController::class;
+        $editor = \App\Http\Controllers\Admin\Web\ShippingRateEditorController::class;
+        $services = \App\Http\Controllers\Admin\Web\ShippingServiceController::class;
+        $countries = \App\Http\Controllers\Admin\Web\ShippingCountryController::class;
+
+        Route::get('/', [$rates, 'index']);
+        Route::post('upload', [$rates, 'upload']);
+        Route::get('sample/{layout}', [$rates, 'sample']);
+        Route::post('draft/start', [$rates, 'startDraft']);
+        Route::post('draft/discard', [$rates, 'discardDraft']);
+        Route::post('draft/publish', [$rates, 'publish']);
+        Route::get('versions/{version}/preview', [$rates, 'preview']);
+        Route::get('versions/{version}/pdf', [$rates, 'pdf']);
+        Route::get('versions/{version}/export', [$rates, 'export']);
+        Route::post('versions/{version}/restore', [$rates, 'restore']);
+        Route::post('versions/{version}/regenerate-pdf', [$rates, 'regeneratePdf']);
+
+        Route::get('draft', [$editor, 'index']);
+        Route::get('draft/countries/{country}', [$editor, 'edit']);
+        Route::put('draft/countries/{country}', [$editor, 'update']);
+        Route::post('draft/adjust', [$editor, 'adjust']);
+
+        Route::get('services', [$services, 'index']);
+        Route::post('services', [$services, 'store']);
+        Route::put('services/{service}', [$services, 'update']);
+        Route::delete('services/{service}', [$services, 'destroy']);
+
+        Route::get('countries', [$countries, 'index']);
+        Route::post('countries', [$countries, 'store']);
+        Route::put('countries/{country}', [$countries, 'update']);
+        Route::delete('countries/{country}', [$countries, 'destroy']);
+    });
+
     Route::get('/design-library', [\App\Http\Controllers\Admin\Web\DesignLibraryController::class, 'index']);
     Route::prefix('design-library')->group(function () {
         // Prints (static paths first so they are not swallowed by {print})
